@@ -15,7 +15,7 @@ collog add request <project> [--from <source_project>] [--at 日時]
 collog finish todo [project] <id> [--at 日時]  # 指定TODOを完了にする
 collog decline todo [project] <id> [--at 日時]  # 指定TODOを見送りにする（理由は標準入力から）
 
-collog summary [project] [-n] [--date YYYY-MM-DD] [--from 日時] [--to 日時] [--sort created_at|id|project] [--asc|--desc] [-r] [--id]
+collog summary [project] [-l] [-n] [--date YYYY-MM-DD] [--from 日時] [--to 日時] [--sort created_at|id|project] [--asc|--desc] [-r] [--id]
                                            # SUMMARYを表示（省略時は全プロジェクト横断、指定時はそのプロジェクトの履歴）
 collog change [project] [-n] [--sort created_at|id] [--asc|--desc] [-r] [--id]
                                            # CHANGESの一覧をMarkdown形式で表示（既定: 全件・古い順）
@@ -54,6 +54,7 @@ collog help [command...]                  # サブコマンドのヘルプを表
 - 履歴表示は`--sort`/`--asc`/`--desc`/`-r`で並べ替え可能（既定: `change`は`created_at`昇順、`summary <project>`は`created_at`降順・直近5件）。`summary`の横断表示の並べ替えは`--sort {created_at,project}`のみ
 - `summary`は`--date YYYY-MM-DD`で指定日付の記録のみに絞り込める（作業履歴の日次抽出など外部連携用途）。横断表示では「最新1件」ではなく該当する記録全部（複数プロジェクト分）を表示し、履歴表示では`-n`の既定値を無視して全件表示する（`-n`を明示指定した場合はそちらが優先）
 - `--from`/`--to`で日時範囲による絞り込みもできる（`--from`は以上、`--to`は未満）。日付のみの指定も可（`00:00:00`扱い）。`--date`と併用でき、指定した条件はすべてAND合成される（例: 日付境界と実際の作業感覚がずれる深夜作業を前日扱いにしたい場合は`--from "2026-09-17 06:00" --to "2026-09-18 06:00"`のように指定する）
+- `summary -l`/`--list`は本文を出さず、日時とプロジェクト名をタブ区切りで1件1行表示する。対象の記録は`-l`なしと同じ（`project`省略時は各プロジェクトの最新1件、`--date`/`--from`/`--to`指定時は該当する全件、`project`指定時はその履歴）。履歴表示では`--id`で`#id`も表示する
 - `--date`/`--from`/`--to`はいずれも区切り文字に`-`と`/`の両方（`2026-09-18`/`2026/09/18`）、ゼロパディングの有無どちらも受け付ける
 
 ## todo の表示
