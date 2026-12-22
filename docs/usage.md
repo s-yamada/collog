@@ -6,6 +6,9 @@
 collog init <project> [path]              # プロジェクトを登録（既存ならpathを更新）
 collog projects                           # 登録済みプロジェクトの一覧
 collog rename [old_name] <new_name>       # プロジェクト名を変更（entries/todosの参照も追従）
+collog move project <src> <dst>           # srcの記録をすべてdstへ移し、srcの登録を削除
+collog move summary|change|todo [project] <id>... <dst>
+                                           # 指定idの記録をdstへ移す
 
 collog add summary [project] [--at 日時]   # 標準入力の内容をSUMMARYとして記録
 collog add change [project] [--at 日時]    # 標準入力の内容をCHANGESとして記録
@@ -30,6 +33,7 @@ collog show summary|change [project] <id>
 
 collog update summary|change|todo [project] <id> [--at 日時]  # 本文を標準入力の内容で置き換え
 collog delete summary|change|todo [project] <id>              # 削除
+collog delete project <name>              # プロジェクトの登録を削除（記録が残っていればエラー）
 
 collog export [project]                   # データをJSON形式で書き出す（省略時は全プロジェクト）
 collog import [--safety]                  # 標準入力のJSON（exportの出力形式）を取り込む
@@ -102,12 +106,24 @@ collog help [command...]                  # サブコマンドのヘルプを表
 - `--safety`指定時は`id`/`name`の重複でエラー中断し、import全体をロールバック
 - 未登録のプロジェクトはexport内の`path`で自動`init`
 - 参照先プロジェクトが未登録かつimportデータにも含まれない場合はエラー
+- 同じDBのバックアップから戻す用途に限る。別のDBのexportを入れると、`id`が重なった記録や同じ名前のプロジェクトが上書きされる。`--safety`も、既存のプロジェクトを含むデータでは`name`の重複で必ず中断する
 
 ## rename（プロジェクト名の変更）
 
 - `rename [old_name] <new_name>`でプロジェクト名を変更
 - `projects.name`・`entries.project`・`todos.project`・`todos.from_project`をまとめて更新
 - `path`は変更しないため、CWD自動推測はrename後も引き続き機能
+- プロジェクト名に数字だけの名前は使えない（`init`・`rename`・`import`でエラー）
+
+## move（記録を別のプロジェクトへ移す）
+
+- `move project <src> <dst>`で、srcの記録（summary・change・todo、依頼元の参照）をすべてdstへ移し、srcの登録を削除する。dstは登録済みであること（未登録ならエラー。名前を変える場合は`rename`）
+- `move summary|change|todo [project] <id>... <dst>`で、指定idの記録だけをdstへ移す。idは複数指定でき、1件でも該当しなければ何も移さない。移動元のプロジェクトは残る
+- 先頭が数字だけでなければ`project`、最後が`dst`、残りが`id`として扱う。`project`省略時はカレントディレクトリから推測する（`--path`も使える）
+- 移した結果、依頼元と依頼先が同じになったtodo（dstへの依頼）は、依頼元を外して通常のtodoにする
+- 実行時に移したidを表示する。移したあとは、どの記録が移動元のものだったかをDBから辿れないため、必要なら事前に`export`で控える
+- `mv`でも受け付ける
+- 記録が0件のプロジェクトの登録は`delete project <name>`で削除する（記録が残っていればエラー）
 
 ## 備考
 
